@@ -12,20 +12,19 @@ three existing live-network tests (`tests/tools/test_web_live.py`,
   `BHZ` and `LHZ`. lat `34.945981`, lon `-106.457133`. Network `IU` is part
   of the Global Seismographic Network (USGS/EarthScope/NSF); its
   `restrictedStatus` is `open`.
-- **Window**: `2010-02-27T06:44:06.04Z` to `2010-02-27T07:31:59.31Z`
-  (~47.9 minutes, 57465 samples for BHZ at 20 Hz). **Pinned**, not
-  recomputed: `fetch_reference_event.py` hardwires both timestamps
-  (`STARTTIME`/`ENDTIME`) so the bundle regenerates deterministically. The
-  derivation of each end, recorded for history:
-  - **Start**: predicted P arrival minus 2 minutes. The predicted P came
-    from EarthScope's `irisws-traveltime` service (retired 2026; the bundle
-    was first cut against it): P ≈ 714.51 s after origin at this 77.638°
-    epicentral distance / 22.9 km depth geometry, i.e.
-    `2010-02-27T06:46:06.04Z`, matching `test_response_removal_live.py`'s
-    convention. pysmo's in-house `travel_times()` now predicts the same
-    arrival to ~1 ms; `tests/test_traveltime_windows.py` checks the pinned
-    start still agrees with it within 100 ms.
-  - **End**: origin time + (epicentral distance in km / 3.0 km/s) + 10
+- **Window**: `2010-02-27T06:44:04.24Z` to `2010-02-27T07:31:59.31Z`
+  (~47.9 minutes). **Pinned**, not recomputed: `fetch_reference_event.py`
+  hardwires both timestamps (`STARTTIME`/`ENDTIME`) so the bundle
+  regenerates deterministically. The derivation of each end, recorded for
+  history:
+  - **Start**: predicted P arrival minus 2 minutes. pysmo's `travel_times()`
+    puts P 712.71 s after origin at this 77.316° epicentral distance
+    (from geocentric latitudes) / 22.9 km depth geometry, i.e.
+    `2010-02-27T06:46:04.24Z`. `tests/test_traveltime_windows.py` checks
+    the pinned start still agrees with it within 100 ms. The bundle was
+    first cut against EarthScope's `irisws-traveltime` (retired 2026),
+    which used geographic latitudes and put P 1.8 s later.
+  - **End**: origin time + (geodesic distance in km / 3.0 km/s) + 10
     minutes. An initial, phase-relative-only window (P − 2 min to P + 15
     min) was tried first and found inadequate: it ended before the S
     arrival had fully passed and long before surface waves — for a

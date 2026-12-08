@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from pysmo import MiniEvent, MiniStation
+from pysmo import MiniEvent
+from pysmo.lib.identities import ChannelIdentity
 from pysmo.lib.io import (
     DEFAULT_REQUEST_RETRIES,
     DEFAULT_RETRY_DELAY_SECONDS,
@@ -68,49 +69,35 @@ EVENT = MiniEvent(
     time=pd.Timestamp("2010-02-27T06:34:11.53Z"),
 )
 
-STATIONS = {
-    "bhz": MiniStation(
-        name="ANMO",
-        network="IU",
-        location="00",
-        channel="BHZ",
-        latitude=34.945981,
-        longitude=-106.457133,
-    ),
-    "lhz": MiniStation(
-        name="ANMO",
-        network="IU",
-        location="00",
-        channel="LHZ",
-        latitude=34.945981,
-        longitude=-106.457133,
-    ),
+CHANNELS = {
+    "bhz": ChannelIdentity.from_codes("IU", "ANMO", "00", "BHZ"),
+    "lhz": ChannelIdentity.from_codes("IU", "ANMO", "00", "LHZ"),
 }
 
 # Frozen fetch window (see PROVENANCE.md). Start = predicted P arrival minus
-# 2 min; the predicted P came from EarthScope's `irisws-traveltime` (retired
-# 2026, the service the bundle was first cut against), 714.51 s after origin
-# at this 77.638 deg / 22.9 km geometry. End = origin + surface-wave train
-# (epicentral distance / 3.0 km/s) + 10 min, independent of P.
-# tests/test_traveltime_windows.py checks pysmo's travel_times() still
-# predicts P within 100 ms of the pinned start.
-STARTTIME = pd.Timestamp("2010-02-27T06:44:06.04Z")
+# 2 min; pysmo's travel_times() puts P 712.71 s after origin at this
+# 77.316 deg (geocentric) / 22.9 km geometry. End = origin + surface-wave
+# train (geodesic distance / 3.0 km/s) + 10 min, independent of P.
+# tests/test_traveltime_windows.py checks pysmo still predicts P within
+# 100 ms of the pinned start.
+STARTTIME = pd.Timestamp("2010-02-27T06:44:04.24Z")
 ENDTIME = pd.Timestamp("2010-02-27T07:31:59.31Z")
 
 
 def _fetch_raw_waveform(
-    station: MiniStation,
+    channel: ChannelIdentity,
     starttime: pd.Timestamp,
     endtime: pd.Timestamp,
     format: str,
 ) -> bytes:
+    sensor = channel.sensor
     return http_get(
         DATASELECT_URL,
         {
-            "net": station.network,
-            "sta": station.name,
-            "loc": station.location,
-            "cha": station.channel,
+            "net": sensor.station.network_code,
+            "sta": sensor.station.station_code,
+            "loc": sensor.location_code or "--",
+            "cha": channel.channel_code,
             "starttime": starttime.isoformat(),
             "endtime": endtime.isoformat(),
             "format": format,
@@ -132,26 +119,26 @@ def _extract_single_sac(archive_bytes: bytes) -> bytes:
 def main() -> None:
     starttime, endtime = STARTTIME, ENDTIME
 
-    for label, station in STATIONS.items():
+    for label, channel in CHANNELS.items():
         (OUTPUT_DIR / f"iu_anmo_00_{label}_response.xml").write_bytes(
-            fetch_stationxml(station=station)
+            fetch_stationxml(channel=channel)
         )
         (OUTPUT_DIR / f"iu_anmo_00_{label}.pz").write_text(
             # irisws/sacpz rejects fractional seconds in `time` (HTTP 500,
             # "For input string" — confirmed directly against the live
             # service), unlike fdsnws/dataselect used for the waveforms
             # below, so floor to whole seconds for this call only.
-            fetch_sacpz(station=station, time=starttime.floor("s"))
+            fetch_sacpz(channel=channel, time=starttime.floor("s"))
         )
         (OUTPUT_DIR / f"iu_anmo_00_{label}.geocsv").write_bytes(
             fetch_geocsvseismogram(
-                station=station, starttime=starttime, endtime=endtime
+                channel=channel, starttime=starttime, endtime=endtime
             )
         )
         (OUTPUT_DIR / f"iu_anmo_00_{label}.mseed").write_bytes(
-            _fetch_raw_waveform(station, starttime, endtime, "miniseed")
+            _fetch_raw_waveform(channel, starttime, endtime, "miniseed")
         )
-        sac_zip = _fetch_raw_waveform(station, starttime, endtime, "sac.zip")
+        sac_zip = _fetch_raw_waveform(channel, starttime, endtime, "sac.zip")
         (OUTPUT_DIR / f"iu_anmo_00_{label}.sac").write_bytes(
             _extract_single_sac(sac_zip)
         )

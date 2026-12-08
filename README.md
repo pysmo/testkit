@@ -8,7 +8,7 @@ Shared pytest fixtures and test assets for the [pysmo](https://github.com/pysmo/
 This package is not published to PyPI. Install it directly from GitHub, pinned to a tag:
 
 ```bash
-uv add "testkit @ git+https://github.com/pysmo/testkit@v0.6.0"
+uv add "testkit @ git+https://github.com/pysmo/testkit@v0.7.0"
 ```
 
 ## Usage

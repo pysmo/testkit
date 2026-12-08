@@ -16,9 +16,8 @@ dependency on it. Only the *selection* (which events, which stations) came
 from there originally.
 
 The predicted-P arrival that anchors each fetch window is pinned in
-`predicted_p.py` (frozen EarthScope `irisws-traveltime` values, extracted
-back out of the committed SAC `t0` headers), not recomputed here — so this
-script carries no travel-time logic and regenerates deterministically.
+`predicted_p.py` (written by `pin_predicted_p.py`), not recomputed here — so
+this script carries no travel-time logic and regenerates deterministically.
 `tests/test_traveltime_windows.py` checks the pinned values still track
 pysmo's `pysmo.tools.traveltime` solver.
 
@@ -38,6 +37,7 @@ from predicted_p import PREDICTED_P
 from pysmo import MiniEvent, MiniStation
 from pysmo.classes import SAC, StationXML
 from pysmo.functions import detrend, taper
+from pysmo.lib.identities import ChannelIdentity, SensorIdentity, StationIdentity
 from pysmo.lib.io import (
     DEFAULT_REQUEST_RETRIES,
     DEFAULT_RETRY_DELAY_SECONDS,
@@ -77,10 +77,9 @@ EVENTS = [
 # event.
 STATIONS: dict[str, MiniStation] = {
     key: MiniStation(
-        name=key.split(".")[1],
-        network=key.split(".")[0],
-        location="--",
-        channel="BHZ",
+        identity=StationIdentity(
+            network_code=key.split(".")[0], station_code=key.split(".")[1]
+        ),
         latitude=lat,
         longitude=lon,
     )
@@ -224,14 +223,14 @@ def _fetch_event(eventid: str) -> MiniEvent:
 _IDEP_BY_UNITS = {"m": "disp", "m/s": "vel", "m/s**2": "acc"}
 
 
-def _deconvolve(sac: SAC, station: MiniStation) -> str:
+def _deconvolve(sac: SAC, channel: ChannelIdentity) -> str:
     """Remove the instrument response from `sac.seismogram`, in place.
 
     Returns the SAC `idep` value matching `response.input_units`, for the
     caller to set.
     """
     seismogram = sac.seismogram
-    xml = fetch_stationxml(station=station)
+    xml = fetch_stationxml(channel=channel)
     response = StationXML.from_bytes(xml, time=seismogram.begin_time).response
 
     nyquist = 0.5 / seismogram.delta.total_seconds()
@@ -255,12 +254,14 @@ def _fetch_one_event(spec: EventSpec, event: MiniEvent) -> None:
 
     fetched = 0
     for key in EVENT_STATIONS[spec.label]:
-        station = STATIONS[key]
+        channel = ChannelIdentity(
+            sensor=SensorIdentity(station=STATIONS[key].identity), channel_code="BHZ"
+        )
         predicted_p = pd.Timestamp(PREDICTED_P[spec.label, key])
         starttime = predicted_p - MARGIN_BEFORE
         endtime = predicted_p + DURATION_AFTER
         try:
-            sac = SAC.fetch(station=station, starttime=starttime, endtime=endtime)
+            sac = SAC.fetch(channel=channel, starttime=starttime, endtime=endtime)
             # dataselect can return a short prefix instead of erroring
             # outright when the station has a data gap partway through.
             if sac.seismogram.end_time < endtime - pd.Timedelta(seconds=1):
@@ -268,14 +269,12 @@ def _fetch_one_event(spec: EventSpec, event: MiniEvent) -> None:
                     f"incomplete data: got {sac.seismogram.begin_time} to "
                     f"{sac.seismogram.end_time}, requested up to {endtime}"
                 )
-            idep = _deconvolve(sac, station)
+            idep = _deconvolve(sac, channel)
         except Exception as exc:  # noqa: BLE001 - skip and log, don't abort the run
             print(f"skip {spec.label} {key}: {exc}")
             continue
 
         sac.native.idep = idep
-        # v7 for double-precision o/t0 (float32 visibly truncates predicted_p).
-        sac.native.nvhdr = 7
         sac.event.latitude = event.latitude
         sac.event.longitude = event.longitude
         sac.event.depth = event.depth
@@ -283,8 +282,9 @@ def _fetch_one_event(spec: EventSpec, event: MiniEvent) -> None:
         sac.timestamps.t0 = predicted_p  # initial pick, for ICCS-style workflows
         sac.native.kt0 = "P"
 
-        filename = f"{station.network}.{station.name}.--.BHZ"
-        sac.write(event_dir / filename)
+        filename = f"{key}.--.BHZ"
+        # v7 for double-precision o/t0 (float32 visibly truncates predicted_p).
+        sac.write(event_dir / filename, nvhdr=7)
         fetched += 1
         print(f"fetched {spec.label}/{filename}: {starttime} to {endtime}")
 

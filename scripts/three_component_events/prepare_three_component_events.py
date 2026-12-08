@@ -18,6 +18,7 @@ horizontals (N/E or 1/2) with their own orientations. Run after
 import copy
 import shutil
 
+from attrs import evolve
 from fetch_three_component_events import OUTPUT_DIR, PICK_HEADERS
 from three_component_backends import incidence_angle
 from three_component_selection import EVENTS, is_horizontal
@@ -55,7 +56,7 @@ def _rotated(
 ) -> SAC:
     sac = copy.deepcopy(vertical)
     sac.seismogram.data = data  # type: ignore[assignment]
-    sac.station.channel = channel
+    sac.channel = evolve(sac.channel, channel_code=channel)
     sac.orientation.azimuth = orientation.azimuth
     sac.orientation.dip = orientation.dip
     return sac

@@ -1,18 +1,17 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml version="1.0" encoding="UTF-8"?>
 
  <FDSNStationXML xmlns="http://www.fdsn.org/xml/station/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:iris="http://www.fdsn.org/xml/station/1/iris" xsi:schemaLocation="http://www.fdsn.org/xml/station/1 http://www.fdsn.org/xml/station/fdsn-station-1.1.xsd" schemaVersion="1.1">
   <Source>EarthScope</Source>
   <Sender>EarthScope</Sender>
-  <Module>EarthScope WEB SERVICE: fdsnws-station | version: 1.1.56</Module>
-  <ModuleURI>https://service.earthscope.org/fdsnws/station/1/query?net=IU&amp;sta=ANMO&amp;loc=00&amp;cha=LHZ&amp;level=response</ModuleURI>
-  <Created>2026-08-05T18:04:51.6705</Created>
-  <Network code="IU" startDate="1988-01-01T00:00:00.0000" restrictedStatus="open">
+  <Module>EarthScope WEB SERVICE: fdsnws-station | version: 1.1.61</Module>
+  <ModuleURI>https://service.earthscope.org/fdsnws/station/1/query?net=IU&amp;sta=ANMO&amp;loc=00&amp;cha=LHZ&amp;level=response&amp;nodata=404</ModuleURI>
+  <Created>2026-12-08T16:24:12.8433</Created>
+  <Network code="IU" startDate="1988-01-01T00:00:00.0000">
    <Description>Global Seismograph Network (GSN - IRIS/USGS) (GSN)</Description>
-   <Identifier type="DOI">10.7914/SN/IU
-   </Identifier>
-   <TotalNumberStations>117</TotalNumberStations>
+   <Identifier type="DOI">10.7914/SN/IU</Identifier>
+   <TotalNumberStations>115</TotalNumberStations>
    <SelectedNumberStations>3</SelectedNumberStations>
-   <Station code="ANMO" startDate="1989-08-29T00:00:00.0000" endDate="2000-10-19T16:00:00.0000" restrictedStatus="open" iris:alternateNetworkCodes=".CEUSN-CONTRIB,_FDSN,_FDSN-ALL,_GSN,_GSN-BROADBAND,_REALTIME,.TEST,.UNRESTRICTED">
+   <Station code="ANMO" startDate="1989-08-29T00:00:00.0000" endDate="2000-10-19T16:00:00.0000" iris:alternateNetworkCodes=".CEUSN-CONTRIB,_FDSN,_FDSN-ALL,_GSN,_GSN-BROADBAND,_REALTIME,.TEST,.UNRESTRICTED">
     <Description>(GSN) IRIS/USGS (IU) and ANSS</Description>
     <Latitude>34.9459</Latitude>
     <Longitude>-106.4572</Longitude>
@@ -23,7 +22,7 @@
     <CreationDate>1989-08-29T00:00:00.0000</CreationDate>
     <TotalNumberChannels>290</TotalNumberChannels>
     <SelectedNumberChannels>1</SelectedNumberChannels>
-    <Channel code="LHZ" locationCode="00" startDate="1998-10-26T20:00:00.0000" endDate="2000-10-19T16:00:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="1998-10-26T20:00:00.0000" endDate="2000-10-19T16:00:00.0000">
      <Latitude>34.9459</Latitude>
      <Longitude>-106.4572</Longitude>
      <Elevation>1700</Elevation>
@@ -797,7 +796,7 @@
      </Response>
     </Channel>
    </Station>
-   <Station code="ANMO" startDate="2000-10-19T16:00:00.0000" endDate="2002-11-19T21:07:00.0000" restrictedStatus="open" iris:alternateNetworkCodes=".CEUSN-CONTRIB,_FDSN,_FDSN-ALL,_GSN,_GSN-BROADBAND,_REALTIME,.TEST,.UNRESTRICTED">
+   <Station code="ANMO" startDate="2000-10-19T16:00:00.0000" endDate="2002-11-19T21:07:00.0000" iris:alternateNetworkCodes=".CEUSN-CONTRIB,_FDSN,_FDSN-ALL,_GSN,_GSN-BROADBAND,_REALTIME,.TEST,.UNRESTRICTED">
     <Description>(GSN) IRIS/USGS (IU) and ANSS</Description>
     <Latitude>34.9502</Latitude>
     <Longitude>-106.4602</Longitude>
@@ -808,7 +807,7 @@
     <CreationDate>2000-10-19T16:00:00.0000</CreationDate>
     <TotalNumberChannels>77</TotalNumberChannels>
     <SelectedNumberChannels>1</SelectedNumberChannels>
-    <Channel code="LHZ" locationCode="00" startDate="2000-10-19T16:00:00.0000" endDate="2002-11-19T21:07:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="2000-10-19T16:00:00.0000" endDate="2002-11-19T21:07:00.0000">
      <Latitude>34.9502</Latitude>
      <Longitude>-106.4602</Longitude>
      <Elevation>1743</Elevation>
@@ -1582,7 +1581,7 @@
      </Response>
     </Channel>
    </Station>
-   <Station code="ANMO" startDate="2002-11-19T21:07:00.0000" restrictedStatus="open" iris:alternateNetworkCodes="_ANSS-BB,_CARIBE-EWS,_CEUSN,.CEUSN-CONTRIB,.EARTHSCOPE,_FDSN,_FDSN-ALL,.GREG,_GSN,_GSN-BROADBAND,_REALTIME,.TEST,.UNRESTRICTED,_US-ALL,_US-REF,_US-TA">
+   <Station code="ANMO" startDate="2002-11-19T21:07:00.0000" iris:alternateNetworkCodes="_ANSS-BB,_CARIBE-EWS,_CEUSN,.CEUSN-CONTRIB,.EARTHSCOPE,_FDSN,_FDSN-ALL,.GREG,_GSN,_GSN-BROADBAND,_REALTIME,.TEST,.UNRESTRICTED,_US-ALL,_US-REF,_US-TA">
     <Description>(GSN) IRIS/USGS (IU) and ANSS</Description>
     <Latitude>34.94591</Latitude>
     <Longitude>-106.4572</Longitude>
@@ -1593,7 +1592,7 @@
     <CreationDate>2002-11-19T21:07:00.0000</CreationDate>
     <TotalNumberChannels>362</TotalNumberChannels>
     <SelectedNumberChannels>7</SelectedNumberChannels>
-    <Channel code="LHZ" locationCode="00" startDate="2002-11-19T21:07:00.0000" endDate="2008-06-30T00:00:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="2002-11-19T21:07:00.0000" endDate="2008-06-30T00:00:00.0000">
      <Latitude>34.945981</Latitude>
      <Longitude>-106.457133</Longitude>
      <Elevation>1671</Elevation>
@@ -2366,7 +2365,7 @@
       </Stage>
      </Response>
     </Channel>
-    <Channel code="LHZ" locationCode="00" startDate="2008-06-30T00:00:00.0000" endDate="2008-06-30T20:00:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="2008-06-30T00:00:00.0000" endDate="2008-06-30T20:00:00.0000">
      <Latitude>34.945981</Latitude>
      <Longitude>-106.457133</Longitude>
      <Elevation>1671</Elevation>
@@ -3139,7 +3138,7 @@
       </Stage>
      </Response>
     </Channel>
-    <Channel code="LHZ" locationCode="00" startDate="2008-06-30T20:00:00.0000" endDate="2011-02-18T19:11:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="2008-06-30T20:00:00.0000" endDate="2011-02-18T19:11:00.0000">
      <Latitude>34.945981</Latitude>
      <Longitude>-106.457133</Longitude>
      <Elevation>1671</Elevation>
@@ -3304,7 +3303,7 @@
       </Stage>
      </Response>
     </Channel>
-    <Channel code="LHZ" locationCode="00" startDate="2011-02-18T19:11:00.0000" endDate="2012-03-12T20:28:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="2011-02-18T19:11:00.0000" endDate="2012-03-12T20:28:00.0000">
      <Latitude>34.945981</Latitude>
      <Longitude>-106.457133</Longitude>
      <Elevation>1671</Elevation>
@@ -3469,7 +3468,7 @@
       </Stage>
      </Response>
     </Channel>
-    <Channel code="LHZ" locationCode="00" startDate="2012-03-12T20:28:00.0000" endDate="2014-12-17T18:40:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="2012-03-12T20:28:00.0000" endDate="2014-12-17T18:40:00.0000">
      <Latitude>34.945981</Latitude>
      <Longitude>-106.457133</Longitude>
      <Elevation>1671</Elevation>
@@ -3634,7 +3633,7 @@
       </Stage>
      </Response>
     </Channel>
-    <Channel code="LHZ" locationCode="00" startDate="2014-12-17T18:40:00.0000" endDate="2018-07-09T20:45:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="2014-12-17T18:40:00.0000" endDate="2018-07-09T20:45:00.0000">
      <Latitude>34.94591</Latitude>
      <Longitude>-106.4572</Longitude>
      <Elevation>1671</Elevation>
@@ -3799,7 +3798,7 @@
       </Stage>
      </Response>
     </Channel>
-    <Channel code="LHZ" locationCode="00" startDate="2018-07-09T20:45:00.0000" restrictedStatus="open">
+    <Channel code="LHZ" locationCode="00" startDate="2018-07-09T20:45:00.0000">
      <Latitude>34.94591</Latitude>
      <Longitude>-106.4572</Longitude>
      <Elevation>1632.7</Elevation>

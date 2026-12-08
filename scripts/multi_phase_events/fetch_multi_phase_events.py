@@ -17,11 +17,18 @@ from pathlib import Path
 import pandas as pd
 from pin_arrivals import fetch_event
 from pinned_arrivals import PINNED_ARRIVALS
-from selection import EVENT_LABEL, STATIONS, USGS_EVENTID, station_phases
+from selection import (
+    EVENT_LABEL,
+    STATIONS,
+    USGS_EVENTID,
+    station_phases,
+    vertical_channel,
+)
 
-from pysmo import MiniEvent, MiniStation
+from pysmo import MiniEvent
 from pysmo.classes import SAC, StationXML
 from pysmo.functions import detrend, taper
+from pysmo.lib.identities import ChannelIdentity
 from pysmo.tools.signal import remove_response
 from pysmo.tools.web import fetch_stationxml
 
@@ -45,13 +52,13 @@ PICK_HEADERS = {"P": "t0", "pP": "t5"}
 _IDEP_BY_UNITS = {"m": "disp", "m/s": "vel", "m/s**2": "acc"}
 
 
-def _deconvolve(sac: SAC, station: MiniStation) -> str:
+def _deconvolve(sac: SAC, channel: ChannelIdentity) -> str:
     """Remove the instrument response from `sac.seismogram`, in place.
 
     Returns the SAC `idep` value matching the response's input units.
     """
     seismogram = sac.seismogram
-    xml = fetch_stationxml(station=station)
+    xml = fetch_stationxml(channel=channel)
     response = StationXML.from_bytes(xml, time=seismogram.begin_time).response
 
     nyquist = 0.5 / seismogram.delta.total_seconds()
@@ -70,7 +77,7 @@ def _deconvolve(sac: SAC, station: MiniStation) -> str:
 
 
 def _fetch_station(key: str, event: MiniEvent, event_dir: Path) -> bool:
-    station = STATIONS[key]
+    channel = vertical_channel(key)
     arrivals = {
         phase: pd.Timestamp(PINNED_ARRIVALS[key][phase])
         for phase in station_phases(key)
@@ -78,7 +85,7 @@ def _fetch_station(key: str, event: MiniEvent, event_dir: Path) -> bool:
     starttime = arrivals["P"] - MARGIN_BEFORE
     endtime = arrivals["P"] + DURATION_AFTER
     try:
-        sac = SAC.fetch(station=station, starttime=starttime, endtime=endtime)
+        sac = SAC.fetch(channel=channel, starttime=starttime, endtime=endtime)
         # dataselect can return a short prefix instead of an error when the
         # station has a gap partway through.
         if sac.seismogram.end_time < endtime - pd.Timedelta(seconds=1):
@@ -86,14 +93,12 @@ def _fetch_station(key: str, event: MiniEvent, event_dir: Path) -> bool:
                 f"incomplete data: got {sac.seismogram.begin_time} to "
                 f"{sac.seismogram.end_time}, requested up to {endtime}"
             )
-        idep = _deconvolve(sac, station)
+        idep = _deconvolve(sac, channel)
     except Exception as exc:  # noqa: BLE001 - skip and report, don't abort the run
         print(f"skip {key}: {exc}")
         return False
 
     sac.native.idep = idep
-    # v7 for double-precision o and t headers (float32 visibly truncates them).
-    sac.native.nvhdr = 7
     sac.event.latitude = event.latitude
     sac.event.longitude = event.longitude
     sac.event.depth = event.depth
@@ -103,8 +108,9 @@ def _fetch_station(key: str, event: MiniEvent, event_dir: Path) -> bool:
         setattr(sac.timestamps, header, time)
         setattr(sac.native, f"k{header}", phase)
 
-    filename = f"{station.network}.{station.name}.--.BHZ"
-    sac.write(event_dir / filename)
+    filename = f"{key}.--.BHZ"
+    # v7 for double-precision o and t headers (float32 visibly truncates them).
+    sac.write(event_dir / filename, nvhdr=7)
     print(f"fetched {EVENT_LABEL}/{filename}: {', '.join(arrivals)}")
     return True
 
