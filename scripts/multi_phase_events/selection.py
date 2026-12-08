@@ -7,6 +7,7 @@ records P and pP, except `PHASE_EXCEPTIONS`.
 """
 
 from pysmo import MiniStation
+from pysmo.lib.identities import ChannelIdentity, SensorIdentity, StationIdentity
 
 EVENT_LABEL = "fiji_region"
 USGS_EVENTID = "usc000stdc"
@@ -15,10 +16,9 @@ PHASES = ("P", "pP")
 
 STATIONS: dict[str, MiniStation] = {
     key: MiniStation(
-        name=key.split(".")[1],
-        network=key.split(".")[0],
-        location="--",
-        channel="BHZ",
+        identity=StationIdentity(
+            network_code=key.split(".")[0], station_code=key.split(".")[1]
+        ),
         latitude=lat,
         longitude=lon,
     )
@@ -46,6 +46,12 @@ STATIONS: dict[str, MiniStation] = {
 PHASE_EXCEPTIONS: dict[str, tuple[str, ...]] = {
     "AV.AKRB": ("P",),
 }
+
+
+def vertical_channel(key: str) -> ChannelIdentity:
+    """The station's BHZ channel, at a blank location code."""
+    sensor = SensorIdentity(station=STATIONS[key].identity)
+    return ChannelIdentity(sensor=sensor, channel_code="BHZ")
 
 
 def station_phases(key: str) -> tuple[str, ...]:

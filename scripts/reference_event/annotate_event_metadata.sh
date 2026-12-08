@@ -16,10 +16,10 @@ cd "$(dirname "$0")/../../src/testkit/assets/reference_event" || exit 1
 
 sac <<EOF
 r iu_anmo_00_bhz.sac
-ch evla -36.122 evlo -72.898 evdp 22.9 o -594.539
+ch evla -36.122 evlo -72.898 evdp 22.9 o -592.739
 wh
 r iu_anmo_00_lhz.sac
-ch evla -36.122 evlo -72.898 evdp 22.9 o -594.539
+ch evla -36.122 evlo -72.898 evdp 22.9 o -593.539
 wh
 q
 EOF

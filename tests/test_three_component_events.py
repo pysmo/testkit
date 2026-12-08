@@ -150,7 +150,8 @@ def test_rotated_as_bhn() -> None:
     label, key = ROTATED_AS_BHN
     rotated = SAC.from_file(_sites(SPECIAL / "rotated_as_bhn")[key]["BHN"])
     shipped = SAC.from_file(_path(label, key, "BHN"))
-    assert rotated.station.channel == shipped.station.channel == "BHN"
+    assert rotated.channel == shipped.channel
+    assert shipped.channel.channel_code == "BHN"
     assert rotated.orientation.azimuth != pytest.approx(shipped.orientation.azimuth)
 
 
@@ -170,7 +171,7 @@ def test_reference_rt_agrees_with_pysmo(key: str) -> None:
     r, t = rotate_to_rt(components, backazimuth(first.event, first.station))
     reference = _sites(SPECIAL / "reference_rt")[key]
     for computed, name in ((r, "R"), (t, "T")):
-        expected = SAC.from_file(reference[first.station.channel[:2] + name])
+        expected = SAC.from_file(reference[first.channel.channel_code[:2] + name])
         scale = np.max(np.abs(expected.seismogram.data))
         np.testing.assert_allclose(
             computed.data, expected.seismogram.data, atol=1e-4 * scale
@@ -240,7 +241,7 @@ def test_prepared_q_is_rotated_from_z_and_r(key: str) -> None:
         if is_horizontal(c)
     )
     prepared = _sites(PREPARED / "central_peru")[key]
-    q = SAC.from_file(prepared[vertical.station.channel[:2] + "Q"])
+    q = SAC.from_file(prepared[vertical.channel.channel_code[:2] + "Q"])
     incidence = np.radians(q.orientation.dip)
     z = np.asarray(vertical.seismogram.data)
     expected = -z * np.sin(incidence) + radial * np.cos(incidence)

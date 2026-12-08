@@ -4,8 +4,8 @@
   <Source>EarthScope</Source>
   <Sender>EarthScope</Sender>
   <Module>EarthScope WEB SERVICE: fdsnws-station | version: 1.1.61</Module>
-  <ModuleURI>https://service.earthscope.org/fdsnws/station/1/query?net=AK&amp;sta=PAX&amp;loc=--&amp;cha=BHZ%2CBHN%2CBHE&amp;level=response&amp;starttime=2014-11-01T19%3A07%3A17.733126%2B00%3A00&amp;endtime=2014-11-01T19%3A22%3A16.822451%2B00%3A00</ModuleURI>
-  <Created>2026-11-25T11:40:50.1125</Created>
+  <ModuleURI>https://service.earthscope.org/fdsnws/station/1/query?net=AK&amp;sta=PAX&amp;loc=--&amp;cha=BHZ%2CBHN%2CBHE&amp;level=response&amp;starttime=2014-11-01T19%3A07%3A16.525047%2B00%3A00&amp;endtime=2014-11-01T19%3A22%3A14.430072%2B00%3A00</ModuleURI>
+  <Created>2026-12-08T16:22:57.2929</Created>
   <Network code="AK" startDate="1987-01-01T00:00:00.0000">
    <Description>Alaska Geophysical Network ()</Description>
    <Identifier type="DOI">10.7914/SN/AK</Identifier>

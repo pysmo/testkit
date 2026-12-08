@@ -1,9 +1,9 @@
 # dataset: GeoCSV 2.0
 # delimiter: , 
 # SID: IU_ANMO_00_LHZ
-# sample_count: 1060
+# sample_count: 1061
 # sample_rate_hz: 1
-# start_time: 2010-02-27T06:44:06.069538Z
+# start_time: 2010-02-27T06:44:05.069538Z
 # latitude_deg: 34.945981
 # longitude_deg: -106.457133
 # elevation_m: 1671.0
@@ -17,6 +17,7 @@
 # field_unit: UTC, Counts
 # field_type: datetime, INTEGER
 Time, Sample
+2010-02-27T06:44:05.069538Z, -45685
 2010-02-27T06:44:06.069538Z, -47178
 2010-02-27T06:44:07.069538Z, -50361
 2010-02-27T06:44:08.069538Z, -51181

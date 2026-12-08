@@ -58,18 +58,13 @@ Same P-coda window methodology used at the earlier stage, so re-fetching
 here reproduces what was already manually QC'd in AIMBAT:
 
 - Predicted P arrival **pinned** per `(event, station)` in
-  `scripts/iccs_events/predicted_p.py` — the frozen values from EarthScope's
-  `irisws-traveltime` (retired 2026), which the bundle was first cut
-  against, extracted straight back out of the committed SAC `t0` headers so
-  the table and the shipped files agree by construction. Not recomputed at
-  regen, so the bundle regenerates deterministically.
-  `tests/test_traveltime_windows.py` checks each pinned value still tracks
-  pysmo's in-house `travel_times()` solver — agreement is within a few ms
-  everywhere except `komandorskiye_ostrova`/`AV.AKRB` (14.56°), which sits
-  on a branch-crossover cusp near the lower edge of the upper-mantle
-  triplication where the two disagree by ~177 ms on which branch arrives
-  first; that one is `xfail` in the test, not a regression, and does not
-  affect the window.
+  `scripts/iccs_events/predicted_p.py`, written by `pin_predicted_p.py`
+  from pysmo's `travel_times()` at the `haversine` distance (geocentric
+  latitudes). Not recomputed at regen, so the bundle regenerates
+  deterministically. `tests/test_traveltime_windows.py` checks each pinned
+  value still tracks pysmo within 100 ms. The bundle was first cut against
+  EarthScope's `irisws-traveltime` (retired 2026), which used geographic
+  latitudes and differed from these by up to about 1.8 s.
 - Window: predicted P − 2 minutes to predicted P + 3 minutes.
 - Instrument response removed (`remove_response`, StationXML-derived
   `pre_filt`); SAC `idep` set to match (`vel` for velocity, etc).
@@ -121,10 +116,8 @@ pass. If the selection itself ever needs to change, that has to happen in
 AIMBAT again first, then be re-extracted into this script.
 
 Nor does it recompute the predicted-P arrivals: those are read from
-`predicted_p.py`, which `extract_predicted_p.py` regenerates from the
-committed SAC `t0` headers. A deliberate re-cut of the bundle (new
-stations, or a decision to move the pin onto pysmo's solver) means editing
-that table by hand first.
+`predicted_p.py`. A deliberate re-cut of the bundle (new stations, or a
+solver change) means running `pin_predicted_p.py` first.
 
 ## Licence / attribution
 

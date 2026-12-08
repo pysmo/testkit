@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from attrs import evolve
 from three_component_arrivals import PINNED_ARRIVALS, PINNED_EVENTS
 from three_component_selection import (
     EVENTS,
@@ -38,10 +39,11 @@ from three_component_selection import (
     phases_on_channel,
 )
 
-from pysmo import MiniEvent, MiniStation
+from pysmo import MiniEvent
 from pysmo.classes import SAC, StationXML
 from pysmo.exceptions import MissingValueError
 from pysmo.functions import detrend, resample, taper
+from pysmo.lib.identities import ChannelIdentity
 from pysmo.lib.io import (
     DEFAULT_REQUEST_RETRIES,
     DEFAULT_RETRY_DELAY_SECONDS,
@@ -114,19 +116,13 @@ def window(arrivals: dict[str, pd.Timestamp]) -> tuple[pd.Timestamp, pd.Timestam
     return start, max(arrivals.values()) + DURATION_AFTER
 
 
-def _station(label: str, site: Site, channel: str) -> MiniStation:
-    pinned = PINNED_ARRIVALS[label][site.key]
-    return MiniStation(
-        name=site.station,
-        network=site.network,
-        location=site.location,
-        channel=channel,
-        latitude=float(pinned["latitude"]),
-        longitude=float(pinned["longitude"]),
+def _channel(site: Site, channel: str) -> ChannelIdentity:
+    return ChannelIdentity.from_codes(
+        site.network, site.station, site.location, channel
     )
 
 
-def _deconvolve(sac: SAC, station: MiniStation) -> tuple[str, StationXML]:
+def _deconvolve(sac: SAC, channel: ChannelIdentity) -> tuple[str, StationXML]:
     """Remove the instrument response, in place, as `aimbat-sampledata` does.
 
     Returns the SAC `idep` value and the channel epoch, which carries the
@@ -134,7 +130,7 @@ def _deconvolve(sac: SAC, station: MiniStation) -> tuple[str, StationXML]:
     """
     seismogram = sac.seismogram
     epoch = StationXML.from_bytes(
-        fetch_stationxml(station=station), time=seismogram.begin_time
+        fetch_stationxml(channel=channel), time=seismogram.begin_time
     )
     response = epoch.response
     nyquist = 0.5 / seismogram.delta.total_seconds()
@@ -150,14 +146,14 @@ def _deconvolve(sac: SAC, station: MiniStation) -> tuple[str, StationXML]:
 
 
 def _fetch_channel(
-    station: MiniStation, site: Site, start: pd.Timestamp, end: pd.Timestamp
+    channel: ChannelIdentity, site: Site, start: pd.Timestamp, end: pd.Timestamp
 ) -> SAC:
-    sac = SAC.fetch(station=station, starttime=start, endtime=end)
+    sac = SAC.fetch(channel=channel, starttime=start, endtime=end)
     # dataselect can return a short prefix instead of an error when the
     # station has a gap partway through.
     if sac.seismogram.end_time < end - pd.Timedelta(seconds=1):
         raise RuntimeError(f"incomplete data up to {sac.seismogram.end_time}")
-    idep, epoch = _deconvolve(sac, station)
+    idep, epoch = _deconvolve(sac, channel)
     sac.native.idep = idep
     if site.resample:
         lowpass(sac.seismogram, RESAMPLE_LOWPASS_HZ, corners=4, zerophase=True)
@@ -178,7 +174,7 @@ def _fetch_site(label: str, site: Site, event: MiniEvent, event_dir: Path) -> bo
     start, end = window(arrivals)
     try:
         fetched = {
-            channel: _fetch_channel(_station(label, site, channel), site, start, end)
+            channel: _fetch_channel(_channel(site, channel), site, start, end)
             for channel in site.channels
         }
     except Exception as exc:  # noqa: BLE001 - skip and report, don't abort the run
@@ -253,7 +249,9 @@ def reference_rt(sacs: dict[str, SAC]) -> tuple[SAC, SAC]:
         )
         sac = _copy(first)
         sac.seismogram.data = data
-        sac.station.channel = first.station.channel[:2] + name
+        sac.channel = evolve(
+            first.channel, channel_code=first.channel.channel_code[:2] + name
+        )
         sac.orientation.azimuth = target
         sac.orientation.dip = 0.0
         for header in PICK_HEADERS.values():
@@ -274,13 +272,13 @@ def _reference_rt_and_rotated_as_bhn() -> None:
             continue
         r, t = reference_rt(sacs)
         _write(
-            {r.station.channel: r, t.station.channel: t},
+            {r.channel.channel_code: r, t.channel.channel_code: t},
             SPECIAL_DIR / "reference_rt",
             key,
         )
         if (label, key) == ROTATED_AS_BHN:
             # R, but labelled as the site's BHN: a second source for that stream.
-            r.station.channel = "BHN"
+            r.channel = evolve(r.channel, channel_code="BHN")
             _write({"BHN": r}, SPECIAL_DIR / "rotated_as_bhn", key)
 
 

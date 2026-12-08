@@ -20,10 +20,6 @@
      <value>22900</value>
      <uncertainty>9200</uncertainty>
     </depth>
-    <originUncertainty>
-     <horizontalUncertainty>0</horizontalUncertainty>
-     <preferredDescription>horizontal uncertainty</preferredDescription>
-    </originUncertainty>
     <quality>
      <usedStationCount>454</usedStationCount>
      <standardError>1.09</standardError>
@@ -52,11 +48,11 @@
    <type>earthquake</type>
    <creationInfo>
     <agencyID>official</agencyID>
-    <creationTime>2026-07-12T19:28:40.054Z</creationTime>
+    <creationTime>2026-10-23T02:50:58.651Z</creationTime>
    </creationInfo>
   </event>
   <creationInfo>
-   <creationTime>2026-08-27T23:51:52.000Z</creationTime>
+   <creationTime>2026-12-08T16:24:15.000Z</creationTime>
   </creationInfo>
  </eventParameters>
 </q:quakeml>
